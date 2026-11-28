@@ -1,4 +1,7 @@
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.core.exceptions import PermissionDenied
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
@@ -36,18 +39,20 @@ def expedition_detail(request, pk):
         .select_related("transporteur", "vehicule")
         .order_by("-date_proposition")
     )
+    peut_modifier = request.user.is_authenticated and request.user.peut_modifier(expedition.entreprise)
     return render(
         request,
         "expeditions/detail.html",
-        {"expedition": expedition, "offres": offres},
+        {"expedition": expedition, "offres": offres, "peut_modifier": peut_modifier},
     )
 
 
+@login_required
 @require_http_methods(["GET", "POST"])
 def expedition_delete(request, pk):
-    """GET : page de confirmation. POST : suppression effective.
-    Une suppression ne doit jamais etre declenchee par un simple GET (lien, robot, prefetch)."""
     expedition = get_object_or_404(Expedition, pk=pk)
+    if not request.user.peut_modifier(expedition.entreprise):
+        raise PermissionDenied
     if request.method == "POST":
         reference = expedition.reference
         expedition.delete()
@@ -78,13 +83,21 @@ class ExpeditionDetailView(DetailView):
     def get_queryset(self):
         return Expedition.objects.select_related("entreprise")
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        user = self.request.user
+        context["peut_modifier"] = user.is_authenticated and user.peut_modifier(self.object.entreprise)
+        return context
 
-class ExpeditionDeleteView(DeleteView):
-    
+
+class ExpeditionDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
     model = Expedition
     template_name = "expeditions/confirmer_suppression.html"
     context_object_name = "expedition"
     success_url = reverse_lazy("expedition_list")
+
+    def test_func(self):
+        return self.request.user.peut_modifier(self.get_object().entreprise)
 
     def form_valid(self, form):
         reference = self.object.reference
@@ -93,11 +106,19 @@ class ExpeditionDeleteView(DeleteView):
         return response
 
 
-class ExpeditionCreateView(CreateView):
+class ExpeditionCreateView(LoginRequiredMixin, UserPassesTestMixin, CreateView):
     model = Expedition
     form_class = ExpeditionForm
     template_name = "expeditions/expedition_form.html"
     success_url = reverse_lazy("expedition_list")
+
+    def test_func(self):
+        return self.request.user.est_admin or self.request.user.est_chargeur
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["user"] = self.request.user
+        return kwargs
 
     def form_valid(self, form):
         response = super().form_valid(form)
@@ -105,12 +126,20 @@ class ExpeditionCreateView(CreateView):
         return response
 
 
-class ExpeditionUpdateView(UpdateView):
+class ExpeditionUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
     model = Expedition
     form_class = ExpeditionForm
     template_name = "expeditions/expedition_form.html"
     context_object_name = "expedition"
     success_url = reverse_lazy("expedition_list")
+
+    def test_func(self):
+        return self.request.user.peut_modifier(self.get_object().entreprise)
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["user"] = self.request.user
+        return kwargs
 
     def form_valid(self, form):
         response = super().form_valid(form)

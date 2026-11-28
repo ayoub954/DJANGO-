@@ -36,8 +36,10 @@
     {% endfor %}
 </table>
 
+{% if peut_modifier %}
 <p>
     <a href="{% url 'expedition_update' expedition.pk %}">Modifier cette expédition</a> |
     <a href="{% url 'expedition_delete' expedition.pk %}">Supprimer cette expédition</a>
 </p>
+{% endif %}
 {% endblock %}

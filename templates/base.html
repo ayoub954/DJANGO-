@@ -26,9 +26,12 @@
         <a href="{% url 'vehicules:liste' %}">Véhicules</a>
         <a href="{% url 'offres:liste' %}">Offres</a>
         <a href="{% url 'entreprises:liste' %}">Entreprises</a>
+        {% if user.is_staff %}
         <a href="{% url 'admin:index' %}">Admin</a>
+        {% endif %}
 
         {% if user.is_authenticated %}
+        <a href="{% url 'profil' %}">Mon profil</a>
         <form action="{% url 'Logout' %}" method="post" style="margin:0">
             {% csrf_token %}
             <button type="submit">Logout</button>

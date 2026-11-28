@@ -51,8 +51,10 @@
     {% endfor %}
 </ul>
 {% endif %}
+{% if peut_modifier %}
 <p>
     <a href="{% url 'entreprises:modifier' entreprise.pk %}">Modifier cette entreprise</a> |
     <a href="{% url 'entreprises:supprimer' entreprise.pk %}">Supprimer cette entreprise</a>
 </p>
+{% endif %}
 {% endblock %}

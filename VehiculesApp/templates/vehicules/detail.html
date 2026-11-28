@@ -30,8 +30,10 @@
     {% endfor %}
 </ul>
 
+{% if peut_modifier %}
 <p>
     <a href="{% url 'vehicules:modifier' vehicule.pk %}">Modifier ce véhicule</a> |
     <a href="{% url 'vehicules:supprimer' vehicule.pk %}">Supprimer ce véhicule</a>
 </p>
+{% endif %}
 {% endblock %}

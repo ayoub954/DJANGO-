@@ -4,6 +4,9 @@
 
 {% block content %}
 <h2>{{ titre|default:"Expéditions publiées" }} ({{ expeditions|length }})</h2>
+{% if user.est_admin or user.est_chargeur %}
+<p><a href="{% url 'expedition_create' %}">+ Nouvelle expédition</a></p>
+{% endif %}
 <ul>
     {% for expedition in expeditions %}
     <li>

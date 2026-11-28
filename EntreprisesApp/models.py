@@ -56,6 +56,25 @@ class Utilisateur(AbstractUser):
             self.user_id = self.generer_user_id()
         super().save(*args, **kwargs)
 
+    @property
+    def est_admin(self):
+        return self.is_superuser or self.role == "admin"
+
+    @property
+    def a_une_entreprise(self):
+        return Entreprise.objects.filter(gerant=self).exists()
+
+    @property
+    def est_chargeur(self):
+        return Entreprise.objects.filter(gerant=self, type_entreprise="chargeur").exists()
+
+    @property
+    def est_transporteur(self):
+        return Entreprise.objects.filter(gerant=self, type_entreprise="transporteur").exists()
+
+    def peut_modifier(self, entreprise):
+        return self.est_admin or entreprise.gerant_id == self.pk
+
 
 class Entreprise(models.Model):
     raison_sociale = models.CharField()

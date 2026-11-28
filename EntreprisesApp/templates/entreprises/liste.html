@@ -4,7 +4,9 @@
 
 {% block content %}
 <h2>Entreprises ({{ entreprises|length }})</h2>
+{% if user.est_admin or user.is_authenticated and not user.a_une_entreprise %}
 <p><a href="{% url 'entreprises:ajouter' %}">+ Ajouter une entreprise</a></p>
+{% endif %}
 <table>
     <tr><th>Raison sociale</th><th>Type</th><th>Matricule fiscal</th><th>Gérant</th></tr>
     {% for entreprise in entreprises %}

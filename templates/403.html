@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+
+{% block title %}Accès refusé{% endblock %}
+
+{% block content %}
+<h2>Accès refusé</h2>
+<p>Vous n'avez pas les droits nécessaires pour effectuer cette action.</p>
+<p><a href="{% url 'list' %}">Retour à l'accueil</a></p>
+{% endblock %}
