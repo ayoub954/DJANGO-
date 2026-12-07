@@ -24,6 +24,21 @@ class InscriptionForm(UserCreationForm):
         super().__init__(*args, **kwargs)
         self.fields["role"].choices = [("chargeur", "Chargeur"), ("transporteur", "Transporteur")]
 
+    def clean_role(self):
+        role = self.cleaned_data.get("role")
+        if role == "admin":
+            raise forms.ValidationError("Le role Administrateur ne peut pas etre choisi a l'inscription.")
+        return role
+
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        user.is_staff = False
+        user.is_superuser = False
+        if commit:
+            user.save()
+            self.save_m2m()
+        return user
+
 
 class ProfilForm(forms.ModelForm):
     class Meta:
